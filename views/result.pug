@@ -2,7 +2,7 @@ extends layout
 include mixins
 
 block content
-  section.result-screen.screen
+  section.result-screen
     +backLink(basePath, '試合一覧に戻る')
     if !evaluation.evaluable
       .empty-state
@@ -11,16 +11,24 @@ block content
     else
       - const lowest = evaluation.lowest
       - const championJa = championLabel(lowest.championName)
-      .reveal
-        //- 「犯人は」→ アイコン →「お前だ！」（検索した本人）または チャンピオン名
+      //- 1画面目: 発表演出。「犯人は」→ アイコン →「お前だ！」（検索した本人）または チャンピオン名
+      .reveal-stage#reveal
         h1.reveal-title
           span.reveal-lead 犯人は
           img.champion-image.reveal-icon(src=championIcon(lowest.championName) alt=lowest.isYou ? championJa : '' width="120" height="120" decoding="async")
           if lowest.isYou
             span.reveal-culprit.is-you お前だ！
           else
-            span.reveal-culprit.is-champion(class=championJa.length > 6 ? 'is-long' : undefined)= championJa
+            //- --len は文字数。長い名前でも1行に収まるよう文字サイズを計算する
+            span.reveal-culprit.is-champion(style=`--len:${[...championJa].length}`)= championJa
         span.sr-only= lowest.roleLabel + '。参加者' + evaluation.ranking.length + '人の暫定スコアで最低評価。'
-      if evaluation.confidence === 'low'
-        .result-note
+        a.scroll-hint(href="#details")
+          span 理由を見る
+          span.chevron(aria-hidden="true")
+
+      //- 2画面目: 判定理由。評価アルゴリズムが固まるまでは中身を出さない
+      section.result-details#details(aria-labelledby="details-title")
+        h2#details-title なぜ犯人なのか
+        p.details-pending 判定理由の詳細は、評価アルゴリズムの調整が終わりしだい表示します。
+        if evaluation.confidence === 'low'
           p.low-confidence 判定の信頼度：低

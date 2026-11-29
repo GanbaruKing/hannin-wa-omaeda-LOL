@@ -45,8 +45,11 @@ test('負け試合の判定結果が表示され、他プレイヤーの Riot ID
   const res = await request(app).get(`${DEMO}/matches/DEMO_1001`);
   assert.equal(res.status, 200);
   // 本人以外が最下位: 「犯人は」→ アイコン → 日本語のチャンピオン名
-  assert.match(res.text, /犯人は<\/span><img[^>]*Jinx\.png[^>]*><span class="reveal-culprit is-champion">ジンクス</);
+  assert.match(res.text, /犯人は<\/span><img[^>]*Jinx\.png[^>]*><span class="reveal-culprit is-champion"[^>]*>ジンクス</);
   assert.doesNotMatch(res.text, /is-you/);
+  // スクロール先の詳細欄はあるが、理由の中身はまだ出さない
+  assert.match(res.text, /href="#details"/);
+  assert.match(res.text, /id="details"[\s\S]*なぜ犯人なのか/);
   assert.match(res.text, /参加者10人/);
   assert.match(res.text, /\/img\/champions\/Jinx.png/);
   assert.doesNotMatch(res.text, /rank-item|reveal-score|戦犯度/);

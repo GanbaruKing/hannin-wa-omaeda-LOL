@@ -24,3 +24,12 @@ if (form) {
     form.removeAttribute('aria-busy');
   });
 }
+
+// 結果発表: 画面をタップすると演出をスキップして最終状態を表示する
+const stage = document.getElementById('reveal');
+if (stage) {
+  stage.addEventListener('click', (event) => {
+    if (event.target.closest('a')) return; // 「理由を見る」リンクはそのまま動かす
+    stage.classList.add('is-skipped');
+  });
+}
