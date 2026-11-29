@@ -10,6 +10,7 @@ const { createDemoSource } = require('./sources/demoSource');
 const { createRiotSource } = require('./sources/riotSource');
 const { getEvaluator } = require('./evaluators');
 const { championIcon, championLabel } = require('./presentation/champions');
+const { createClientRateLimit } = require('./middleware/clientRateLimit');
 
 const SERVICE_NAME = '犯人はお前だ！';
 
@@ -21,7 +22,12 @@ function createApp(config, overrides = {}) {
   const source =
     overrides.source ||
     (config.mode === 'live'
-      ? createRiotSource({ apiKey: config.riotApiKey, region: config.riotRegion })
+      ? createRiotSource({
+          apiKey: config.riotApiKey,
+          region: config.riotRegion,
+          limits: config.riotRateLimits,
+          cacheMaxBytes: config.riotCacheMaxBytes,
+        })
       : createDemoSource());
   const evaluator = overrides.evaluator || getEvaluator();
   const matchService = createMatchService({ source, evaluator, matchCount: config.matchCount });
@@ -48,6 +54,11 @@ function createApp(config, overrides = {}) {
       ? new Intl.DateTimeFormat('ja-JP', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tokyo' }).format(ms)
       : '日時不明';
 
+  // Riot API を呼ぶページ（/players/...）だけ、利用者ごとの回数制限をかける。
+  // デモモードは Riot API を呼ばないので制限しない（テストでは overrides で有効にできる）。
+  const clientLimit = overrides.clientRateLimit || (config.mode === 'live' ? config.clientRateLimit : null);
+  if (clientLimit) app.use('/players', createClientRateLimit(clientLimit));
+
   app.use(createRouter(matchService));
 
   app.use((req, res) => {
@@ -58,6 +69,7 @@ function createApp(config, overrides = {}) {
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {
     if (err instanceof AppError) {
+      if (err.retryAfterSec) res.set('Retry-After', String(err.retryAfterSec));
       return res.status(err.status).render('error', { pageTitle: 'エラー', status: err.status, message: err.userMessage });
     }
     console.error(err);

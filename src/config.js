@@ -28,6 +28,8 @@ function loadConfig(env = process.env) {
   }
 
   const matchCount = Number.parseInt(env.MATCH_COUNT, 10);
+  const cacheMb = Number.parseInt(env.RIOT_CACHE_MAX_MB, 10);
+  const clientMax = Number.parseInt(env.CLIENT_RATE_LIMIT_PER_MINUTE, 10);
 
   return {
     mode,
@@ -36,7 +38,27 @@ function loadConfig(env = process.env) {
     riotApiKey: mode === 'live' ? riotApiKey : null,
     riotRegion: (env.RIOT_REGION || 'asia').trim().toLowerCase(),
     matchCount: Number.isFinite(matchCount) ? Math.min(Math.max(matchCount, 1), 20) : 10,
+    // Riot APIキーの上限。製品版キーになったら RIOT_RATE_LIMITS=500:10,30000:600 のように変える
+    riotRateLimits: parseRateLimits(env.RIOT_RATE_LIMITS),
+    riotCacheMaxBytes: (Number.isFinite(cacheMb) && cacheMb > 0 ? cacheMb : 40) * 1024 * 1024,
+    // 1人（IP）あたり1分間に許すプレイヤー検索・判定ページの回数（live モードのみ有効）
+    clientRateLimit: { max: Number.isFinite(clientMax) && clientMax > 0 ? clientMax : 10, windowMs: 60000 },
   };
+}
+
+/** "20:1,100:120"（回数:秒 をカンマ区切り）を [{ max, windowMs }] に変換する */
+function parseRateLimits(text) {
+  if (!text) return [
+    { max: 20, windowMs: 1000 },
+    { max: 100, windowMs: 120000 },
+  ];
+  return text.split(',').map((part) => {
+    const m = /^\s*(\d+)\s*:\s*(\d+)\s*$/.exec(part);
+    if (!m || Number(m[1]) < 1 || Number(m[2]) < 1) {
+      throw new Error(`RIOT_RATE_LIMITS の形式が不正です（例: 20:1,100:120）: ${part}`);
+    }
+    return { max: Number(m[1]), windowMs: Number(m[2]) * 1000 };
+  });
 }
 
 module.exports = { loadConfig, VALID_MODES };
