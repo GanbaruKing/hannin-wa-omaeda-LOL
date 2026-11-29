@@ -110,3 +110,9 @@ test('設定: モードは明示指定で切り替わり、不正な組み合わ
   assert.equal(loadConfig({ APP_MODE: 'live', RIOT_API_KEY: 'x' }).mode, 'live');
   assert.throws(() => loadConfig({ APP_MODE: 'foo' }));
 });
+
+test('Riot の製品確認用 riot.txt がコードだけを返す', async () => {
+  const res = await request(app).get('/riot.txt');
+  assert.equal(res.status, 200);
+  assert.equal(res.text, '23da971e-f9df-4b0a-9c38-d3ba83951ca4');
+});
