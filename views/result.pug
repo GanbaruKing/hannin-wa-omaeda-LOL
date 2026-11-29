@@ -10,12 +10,16 @@ block content
         p= evaluation.reason
     else
       - const lowest = evaluation.lowest
+      - const championJa = championLabel(lowest.championName)
       .reveal
+        //- 「犯人は」→ アイコン →「お前だ！」（検索した本人）または チャンピオン名
         h1.reveal-title
-          span 犯人は
-          span お前だ！
-        +championImage(lowest.championName, 'reveal-icon')
-        p.reveal-name= lowest.championName
+          span.reveal-lead 犯人は
+          img.champion-image.reveal-icon(src=championIcon(lowest.championName) alt=lowest.isYou ? championJa : '' width="120" height="120" decoding="async")
+          if lowest.isYou
+            span.reveal-culprit.is-you お前だ！
+          else
+            span.reveal-culprit.is-champion(class=championJa.length > 6 ? 'is-long' : undefined)= championJa
         span.sr-only= lowest.roleLabel + '。参加者' + evaluation.ranking.length + '人の暫定スコアで最低評価。'
       if evaluation.confidence === 'low'
         .result-note

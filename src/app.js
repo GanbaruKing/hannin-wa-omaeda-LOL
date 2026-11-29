@@ -9,7 +9,19 @@ const { createMatchService } = require('./services/matchService');
 const { createDemoSource } = require('./sources/demoSource');
 const { createRiotSource } = require('./sources/riotSource');
 const { getEvaluator } = require('./evaluators');
-const { championIcon } = require('./presentation/champions');
+const { championIcon, championLabel } = require('./presentation/champions');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+
+/** CSS と JS の中身から短いハッシュを作る。中身が変われば値も変わる */
+function computeAssetVersion() {
+  const hash = crypto.createHash('sha256');
+  for (const file of ['css/style.css', 'js/ui.js']) {
+    const full = path.join(__dirname, '..', 'public', file);
+    if (fs.existsSync(full)) hash.update(fs.readFileSync(full));
+  }
+  return hash.digest('hex').slice(0, 10);
+}
 
 const SERVICE_NAME = '犯人はお前だ！';
 
@@ -42,6 +54,8 @@ function createApp(config, overrides = {}) {
   app.locals.mode = config.mode;
   app.locals.algorithm = matchService.algorithm;
   app.locals.championIcon = championIcon;
+  app.locals.championLabel = championLabel;
+  app.locals.assetVersion = computeAssetVersion();
   app.locals.formatDate = (ms) =>
     ms
       ? new Intl.DateTimeFormat('ja-JP', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tokyo' }).format(ms)

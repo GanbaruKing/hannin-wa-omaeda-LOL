@@ -17,7 +17,7 @@ block content
         each m in matches
           li
             if m.canJudge
-              a.match-row(href=basePath + '/matches/' + encodeURIComponent(m.matchId) aria-label=m.championName + '・' + m.queueLabel + '・' + formatDate(m.startedAt) + '・敗北・' + m.durationLabel + '・' + m.kda + '、判定する')
+              a.match-row(href=basePath + '/matches/' + encodeURIComponent(m.matchId) aria-label=championLabel(m.championName) + '・' + m.queueLabel + '・' + formatDate(m.startedAt) + '・敗北・' + m.durationLabel + '・' + m.kda + '、判定する')
                 +matchContent(m)
             else
               .match-row.is-unavailable

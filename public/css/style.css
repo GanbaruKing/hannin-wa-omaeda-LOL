@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light;
+  color-scheme: only light;
   --paper: #fff;
   --ink: #141414;
   --muted: #737373;
@@ -56,10 +56,12 @@ a.match-row:active { background: #efefef; }
 .is-unavailable .match-icon { opacity: .65; }
 .result-screen { width: min(100%, 520px); display: flex; flex-direction: column; }
 .reveal { text-align: center; padding-top: 24px; }
-.reveal-title { margin: 0 0 38px; font-family: "Arial Black", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; font-size: clamp(56px, 15vw, 88px); font-weight: 900; letter-spacing: -.065em; line-height: 1.15; }
-.reveal-title span { display: block; }
-.reveal-icon { display: block; width: min(100%, 320px); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 3px; margin: 0 auto; }
-.reveal-name { margin: 18px 0 0; font-size: clamp(36px, 12vw, 64px); font-weight: 900; line-height: 1.1; letter-spacing: -.045em; text-transform: uppercase; overflow-wrap: anywhere; }
+.reveal-title { margin: 0; font-family: "Arial Black", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; font-size: clamp(56px, 15vw, 88px); font-weight: 900; letter-spacing: -.065em; line-height: 1.15; }
+.reveal-title > span { display: block; }
+.reveal-icon { display: block; width: min(100%, 320px); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 3px; margin: 28px auto; }
+.reveal-culprit { overflow-wrap: anywhere; }
+.reveal-culprit.is-champion { font-size: .78em; letter-spacing: -.02em; }
+.reveal-culprit.is-long { font-size: .52em; }
 .result-note { margin: auto 0 0; padding-top: 52px; text-align: center; font-size: 12px; color: var(--muted); }
 .result-note p { margin: 4px 0 0; }
 .result-note .low-confidence { color: #875a24; font-size: 14px; }
@@ -80,8 +82,7 @@ a.match-row:active { background: #efefef; }
   .match-row { grid-template-columns: 52px 4em 3em minmax(0, 1fr) 8px; gap: 10px; font-size: 14px; min-height: 92px; padding-block: 18px; }
   .match-icon { width: 52px; height: 52px; }
   .player-name { font-size: 20px; }
-  .reveal-icon { width: min(100%, 280px); }
-  .reveal-title { margin-bottom: 32px; }
+  .reveal-icon { width: min(100%, 280px); margin-block: 24px; }
 }
 @media (max-width: 360px) {
   .screen { padding-inline: 20px; }
@@ -91,10 +92,30 @@ a.match-row:active { background: #efefef; }
 @media (max-height: 760px) {
   .result-screen { padding-top: 16px; padding-bottom: 24px; }
   .reveal { padding-top: 8px; }
-  .reveal-title { font-size: clamp(44px, 9svh, 64px); margin-bottom: 20px; }
-  .reveal-icon { width: min(100%, clamp(160px, 32svh, 240px)); }
-  .reveal-name { font-size: clamp(32px, 6svh, 48px); margin-top: 14px; }
+  .reveal-title { font-size: clamp(44px, 9svh, 64px); }
+  .reveal-icon { width: min(100%, clamp(140px, 26svh, 220px)); margin-block: 16px; }
   .result-note { padding-top: 28px; }
+}
+@media (min-width: 960px) {
+  .search-content { width: min(100%, 640px); }
+  .search-row { gap: 28px; }
+  .search-row input { font-size: 40px; padding-block: 12px; }
+  .search-submit { flex-basis: 76px; height: 76px; }
+  .search-submit .chevron { width: 18px; height: 18px; }
+  .demo-hint { margin-top: 28px; }
+  .matches-screen { width: min(100% - 96px, 1120px); display: grid; grid-template-columns: minmax(180px, 260px) minmax(0, 1fr); column-gap: clamp(48px, 7vw, 100px); align-content: start; }
+  .matches-screen > .back-link { grid-column: 1 / -1; margin-bottom: 48px; }
+  .player-header { margin: 18px 0 0; }
+  .player-name { font-size: 28px; }
+  .player-tag { display: block; color: var(--muted); font-size: 20px; margin-top: 8px; }
+  .mode-label { margin-top: 20px; }
+  .match-row { grid-template-columns: 64px 4em 3.5em minmax(0, 1fr) 12px; column-gap: 18px; min-height: 112px; }
+  .result-screen { width: min(100% - 96px, 1200px); padding-top: clamp(24px, 5svh, 56px); padding-bottom: 48px; }
+  .reveal { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; padding: 24px 0; }
+  .reveal-title { margin: 0; font-size: clamp(56px, 8.5svh, 96px); line-height: 1.1; }
+  .reveal-icon { width: min(100%, clamp(200px, 32svh, 360px)); margin-block: 28px; }
+  .result-note { margin-top: 0; padding-top: 0; }
+  .site-footer { width: min(100% - 96px, 960px); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

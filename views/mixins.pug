@@ -3,7 +3,7 @@ mixin backLink(href, label)
     span.chevron.chevron-back(aria-hidden="true")
 
 mixin championImage(name, className)
-  img.champion-image(class=className src=championIcon(name) alt=name width="120" height="120" decoding="async")
+  img.champion-image(class=className src=championIcon(name) alt=championLabel(name) width="120" height="120" decoding="async")
 
 mixin matchContent(m)
   +championImage(m.championName, 'match-icon')

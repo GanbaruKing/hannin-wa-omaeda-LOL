@@ -44,7 +44,9 @@ test('試合一覧が表示される', async () => {
 test('負け試合の判定結果が表示され、他プレイヤーの Riot ID は出ない', async () => {
   const res = await request(app).get(`${DEMO}/matches/DEMO_1001`);
   assert.equal(res.status, 200);
-  assert.match(res.text, /犯人は<\/span><span>お前だ！/);
+  // 本人以外が最下位: 「犯人は」→ アイコン → 日本語のチャンピオン名
+  assert.match(res.text, /犯人は<\/span><img[^>]*Jinx\.png[^>]*><span class="reveal-culprit is-champion">ジンクス</);
+  assert.doesNotMatch(res.text, /is-you/);
   assert.match(res.text, /参加者10人/);
   assert.match(res.text, /\/img\/champions\/Jinx.png/);
   assert.doesNotMatch(res.text, /rank-item|reveal-score|戦犯度/);
@@ -73,6 +75,18 @@ test('公式アイコンが配信され、低信頼度・リメイク・評価�
   const about = await request(app).get('/about');
   assert.equal(about.status, 200);
   assert.match(about.text, /参加者10人/);
+});
+
+test('検索した本人が最下位なら「お前だ！」と表示する', async () => {
+  const res = await request(app).get(`${DEMO}/matches/DEMO_1003`);
+  assert.equal(res.status, 200);
+  assert.match(res.text, /犯人は<\/span><img[^>]*Soraka\.png[^>]*><span class="reveal-culprit is-you">お前だ！</);
+});
+
+test('CSS は内容のハッシュ付きURLで配信し、強制ダークモードを無効にする', async () => {
+  const res = await request(app).get('/');
+  assert.match(res.text, /\/css\/style\.css\?v=[0-9a-f]{10}/);
+  assert.match(res.text, /name="color-scheme" content="only light"/);
 });
 
 test('勝ち試合は判定対象外のメッセージ', async () => {
