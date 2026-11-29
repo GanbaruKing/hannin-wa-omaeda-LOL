@@ -1,8 +1,10 @@
 extends layout
+include mixins
 
 block content
-  .panel
-    h1.page-title= status === 404 ? '見つかりませんでした' : 'エラーが発生しました'
-    p= message
-    p
-      a(href="/") ← トップに戻る
+  section.screen.message-screen
+    +backLink('/', '検索に戻る')
+    .empty-state
+      h1= status === 404 ? '見つかりませんでした' : '取得できませんでした'
+      p= message
+      a.text-link(href="/") 検索に戻る

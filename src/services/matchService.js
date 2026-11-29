@@ -60,13 +60,16 @@ function createMatchService({ source, evaluator, matchCount }) {
       matchId: match.matchId,
       startedAt: match.startedAt,
       durationMin: match.durationSec ? Math.round(match.durationSec / 60) : null,
+      durationLabel: match.durationSec > 0
+        ? `${Math.floor(match.durationSec / 60)}:${String(Math.floor(match.durationSec % 60)).padStart(2, '0')}`
+        : '—',
       queueLabel: QUEUE_LABELS[match.queueId] || 'その他のモード',
       championName: me.championName,
       role: me.role,
       kda: formatKda(me),
       win,
       isRemake: match.isRemake,
-      canJudge: !win && !match.isRemake,
+      canJudge: !win && !match.isRemake && match.durationSec > 300,
     };
   }
 
@@ -99,7 +102,7 @@ function createMatchService({ source, evaluator, matchCount }) {
       if (!me) throw new AppError(404, 'このプレイヤーが参加した試合ではありません');
 
       const summary = summarize(match, account.puuid);
-      const evaluation = evaluator.evaluate(match, me.teamId);
+      const evaluation = evaluator.evaluate(match, me.teamId, { scope: 'match' });
       if (evaluation.evaluable) {
         for (const entry of evaluation.ranking) {
           entry.displayName = displayNameFor(entry, account);

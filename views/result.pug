@@ -1,71 +1,34 @@
 extends layout
+include mixins
 
 block content
-  p
-    a(href=basePath) ← 試合一覧に戻る
+  section.result-screen
+    +backLink(basePath, '試合一覧に戻る')
+    if !evaluation.evaluable
+      .empty-state
+        h1 この試合は判定できません
+        p= evaluation.reason
+    else
+      - const lowest = evaluation.lowest
+      - const championJa = championLabel(lowest.championName)
+      //- 1画面目: 発表演出。「犯人は」→ アイコン →「お前だ！」（検索した本人）または チャンピオン名
+      .reveal-stage#reveal
+        h1.reveal-title
+          span.reveal-lead 犯人は
+          img.champion-image.reveal-icon(src=championIcon(lowest.championName) alt=lowest.isYou ? championJa : '' width="120" height="120" decoding="async")
+          if lowest.isYou
+            span.reveal-culprit.is-you お前だ！
+          else
+            //- --len は文字数。長い名前でも1行に収まるよう文字サイズを計算する
+            span.reveal-culprit.is-champion(style=`--len:${[...championJa].length}`)= championJa
+        span.sr-only= lowest.roleLabel + '。参加者' + evaluation.ranking.length + '人の暫定スコアで最低評価。'
+        a.scroll-hint(href="#details")
+          span 理由を見る
+          span.chevron(aria-hidden="true")
 
-  .match-header.muted
-    | #{summary.queueLabel} ・ #{summary.durationMin != null ? summary.durationMin + '分' : '時間不明'} ・ #{formatDate(summary.startedAt)}
-
-  if !evaluation.evaluable
-    .panel
-      h1.page-title この試合は判定できません
-      p= evaluation.reason
-  else
-    - const lowest = evaluation.lowest
-    section.reveal#reveal
-      p.reveal-intro 今回の試合で、評価スコアが最も低かったのは……
-      .reveal-target
-        p.reveal-role= lowest.roleLabel
-        p.reveal-name= lowest.isYou ? 'あなた' : lowest.championName
-        p.reveal-score
-          | スコア
-          strong= lowest.score
-          |  / 100
-        if lowest.weaknesses.length
-          ul.reveal-reasons
-            each w in lowest.weaknesses
-              li= w
-        if lowest.strengths.length
-          p.reveal-good
-            | 良かった点：#{lowest.strengths[0]}
-      button.reveal-skip(type="button" hidden) 演出をスキップ
-
-    p.caution
-      | ※ スコアが最も低いことは、敗戦の原因や責任がこの人にあることを意味しません。
-      | 試合結果は数値に表れない判断・連携・相手との相性などにも大きく左右されます。
-
-    if evaluation.confidence === 'low'
-      .notice.notice-warn
-        p
-          strong この試合の判定は信頼度が低めです
-        ul
-          each note in evaluation.notes
-            li= note
-
-    section.panel
-      h2 味方5人の評価
-      ol.ranking
-        each e in evaluation.ranking
-          li.rank-item(class={ 'is-lowest': e === lowest, 'is-you': e.isYou })
-            .rank-no= e.rank
-            .rank-body
-              .rank-head
-                strong= e.displayName
-                span.muted= e.kda
-                if e.opponentChampion
-                  span.muted 対面: #{e.opponentChampion}
-              .score-bar(aria-hidden="true")
-                span(style=`width:${e.score}%`)
-              .rank-score スコア #{e.score}
-              if e.strengths.length
-                p.point.point-good= e.strengths[0]
-              each w in e.weaknesses
-                p.point.point-bad= w
-
-    p.muted.small
-      | 評価方式: #{evaluation.algorithmId} v#{evaluation.version}（暫定）。
-      a(href="/about") 計算方法と既知の限界
-
-block scripts
-  script(src="/js/reveal.js" defer)
+      //- 2画面目: 判定理由。評価アルゴリズムが固まるまでは中身を出さない
+      section.result-details#details(aria-labelledby="details-title")
+        h2#details-title なぜ犯人なのか
+        p.details-pending 判定理由の詳細は、評価アルゴリズムの調整が終わりしだい表示します。
+        if evaluation.confidence === 'low'
+          p.low-confidence 判定の信頼度：低

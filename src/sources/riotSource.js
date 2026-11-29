@@ -1,24 +1,41 @@
 'use strict';
 
 const { AppError } = require('../errors');
+const { createRateLimiter } = require('./riotRateLimiter');
+const { createResponseCache } = require('./responseCache');
 
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 8000;
+// 既定値は開発用・個人用キーの上限（1秒20回・2分100回）
+const DEFAULT_LIMITS = [
+  { max: 20, windowMs: 1000 },
+  { max: 100, windowMs: 120000 },
+];
 
 /**
  * Riot API からデータを取得するデータソース（APP_MODE=live のときだけ使う）。
  * APIキーはサーバー側でのみ使い、ブラウザには一切渡さない。
- * レート制限（開発キー: 20回/秒・100回/2分）を節約するため、結果をメモリに一時保存する。
+ * - キャッシュ: 同じデータを何度も取りに行かない（件数とデータ量に上限あり）
+ * - レートリミッター: APIキーの上限を超えないよう、送信回数を数えて調整する
  */
-function createRiotSource({ apiKey, region, fetchImpl = fetch }) {
+function createRiotSource({
+  apiKey,
+  region,
+  fetchImpl = fetch,
+  limits = DEFAULT_LIMITS,
+  cacheMaxEntries = 300,
+  cacheMaxBytes = 40 * 1024 * 1024,
+  limiter = createRateLimiter({ limits }),
+}) {
   if (!apiKey) throw new Error('RIOT_API_KEY がありません');
   const baseUrl = `https://${region}.api.riotgames.com`;
-  const cache = new Map();
+  const cache = createResponseCache({ ttlMs: CACHE_TTL_MS, maxEntries: cacheMaxEntries, maxBytes: cacheMaxBytes });
 
   async function request(path) {
     const cached = cache.get(path);
-    if (cached && cached.expiresAt > Date.now()) return cached.value;
+    if (cached !== undefined) return cached;
 
+    await limiter.acquire(); // 上限に達していれば少し待つか、429 エラーにする
     let response;
     try {
       response = await fetchImpl(baseUrl + path, {
@@ -33,8 +50,12 @@ function createRiotSource({ apiKey, region, fetchImpl = fetch }) {
       switch (response.status) {
         case 404:
           throw new AppError(404, 'プレイヤーまたは試合が見つかりませんでした');
-        case 429:
-          throw new AppError(429, 'アクセスが集中しています。1〜2分おいてから再度お試しください');
+        case 429: {
+          // Riot から「待て」と言われた時間（秒）は、こちらからのリクエストを止める
+          const retryAfter = Number.parseInt(response.headers?.get?.('retry-after'), 10);
+          console.error(`[riot] 429 を受信。${Number.isFinite(retryAfter) ? retryAfter : 10}秒停止します`);
+          throw limiter.pause(retryAfter);
+        }
         case 401:
         case 403:
           // キーの失効（開発キーは24時間で切れる）など。詳細は利用者に見せない。
@@ -47,8 +68,7 @@ function createRiotSource({ apiKey, region, fetchImpl = fetch }) {
     }
 
     const value = await response.json();
-    cache.set(path, { value, expiresAt: Date.now() + CACHE_TTL_MS });
-    if (cache.size > 500) cache.delete(cache.keys().next().value); // 古いものから捨てる
+    cache.set(path, value);
     return value;
   }
 

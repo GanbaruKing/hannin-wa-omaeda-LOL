@@ -3,6 +3,7 @@
 const express = require('express');
 const { parseRiotId, validateRiotId } = require('../services/matchService');
 const { DEMO_ACCOUNT } = require('../../fixtures/demoMatches');
+const { AppError } = require('../errors');
 
 function playerPath(gameName, tagLine) {
   return `/players/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}`;
@@ -10,15 +11,27 @@ function playerPath(gameName, tagLine) {
 
 function createRouter(matchService) {
   const router = express.Router();
+  const searchLocals = {
+    demoAccount: DEMO_ACCOUNT,
+    demoPath: playerPath(DEMO_ACCOUNT.gameName, DEMO_ACCOUNT.tagLine),
+    riotId: '', fieldError: null,
+  };
 
   router.get('/', (req, res) => {
-    res.render('index', { demoAccount: DEMO_ACCOUNT, demoPath: playerPath(DEMO_ACCOUNT.gameName, DEMO_ACCOUNT.tagLine) });
+    res.render('index', searchLocals);
   });
 
   // フォームの送信先。入力を検証して、きれいなURLにリダイレクトする
   router.get('/search', (req, res) => {
-    const { gameName, tagLine } = parseRiotId(req.query.riotId);
-    res.redirect(playerPath(gameName, tagLine));
+    try {
+      const { gameName, tagLine } = parseRiotId(req.query.riotId);
+      res.redirect(playerPath(gameName, tagLine));
+    } catch (err) {
+      if (!(err instanceof AppError)) throw err;
+      res.status(err.status).render('index', {
+        ...searchLocals, riotId: String(req.query.riotId || '').slice(0, 30), fieldError: err.userMessage,
+      });
+    }
   });
 
   router.get('/players/:gameName/:tagLine', async (req, res) => {

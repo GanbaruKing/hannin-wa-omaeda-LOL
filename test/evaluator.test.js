@@ -7,6 +7,44 @@ const { makeMatch } = require('./helpers');
 
 const lowestRole = (result) => result.lowest.role;
 
+test('10人比較は所属チームごとに指標を計算し、従来の採点値を維持する', () => {
+  const match = makeMatch();
+  const team = evaluator.evaluate(match, 100);
+  const all = evaluator.evaluate(match, 100, { scope: 'match' });
+  assert.equal(all.ranking.length, 10);
+  assert.equal(new Set(all.ranking.map((e) => e.puuid)).size, 10);
+  assert.deepEqual(all.ranking.map((e) => e.rank), [1,2,3,4,5,6,7,8,9,10]);
+  for (const entry of team.ranking) {
+    const expanded = all.ranking.find((e) => e.puuid === entry.puuid);
+    assert.equal(expanded.composite, entry.composite);
+    assert.deepEqual(expanded.metrics, entry.metrics);
+  }
+  const redMid = all.ranking.find((e) => e.puuid === '200-MIDDLE');
+  const ownTeam = match.participants.filter((p) => p.teamId === 200);
+  assert.equal(redMid.metrics.damageShare.value, 23400 / ownTeam.reduce((s, p) => s + p.damageToChampions, 0));
+});
+
+test('10人比較では勝利側の参加者も最低評価になり、他人のロール不明も反映される', () => {
+  const match = makeMatch({ red: { BOTTOM: {
+    deaths: 30, kills: 0, assists: 0, cs: 0, goldEarned: 0,
+    damageToChampions: 0, damageToObjectives: 0, visionScore: 0,
+  }, JUNGLE: { role: 'UNKNOWN' } } });
+  const result = evaluator.evaluate(match, 100, { scope: 'match' });
+  assert.equal(result.lowest.puuid, '200-BOTTOM');
+  assert.equal(result.confidence, 'low');
+  assert.deepEqual(result.ranking.map((e) => e.puuid), evaluator.evaluate(match, 100, { scope: 'match' }).ranking.map((e) => e.puuid));
+});
+
+test('10人比較でも勝利試合・リメイク・5分以下・人数不足を除外する', () => {
+  const options = { scope: 'match' };
+  assert.equal(evaluator.evaluate(makeMatch(), 200, options).evaluable, false);
+  assert.equal(evaluator.evaluate(makeMatch({ isRemake: true }), 100, options).evaluable, false);
+  assert.equal(evaluator.evaluate(makeMatch({ durationSec: 300 }), 100, options).evaluable, false);
+  const missing = makeMatch();
+  missing.participants.pop();
+  assert.equal(evaluator.evaluate(missing, 100, options).evaluable, false);
+});
+
 test('明らかに成績が悪い人が最下位になる', () => {
   const match = makeMatch({
     blue: { BOTTOM: { deaths: 12, kills: 1, assists: 2, damageToChampions: 9000, cs: 120, goldEarned: 8000 } },
@@ -117,4 +155,17 @@ test('スコアは 0〜100 に収まる', () => {
     100
   );
   for (const e of result.ranking) assert.ok(e.score >= 0 && e.score <= 100);
+});
+
+test('僅差でも必ず1人を選び、僅差かどうかを isClose で返す', () => {
+  const even = evaluator.evaluate(makeMatch(), 100);
+  assert.equal(even.evaluable, true);
+  assert.ok(even.lowest, '全員ほぼ同じ成績でも最下位は必ず決まる');
+  assert.ok(even.margin >= 0);
+  const clear = evaluator.evaluate(
+    makeMatch({ blue: { BOTTOM: { deaths: 12, kills: 1, assists: 2, damageToChampions: 9000, cs: 120, goldEarned: 8000 } } }),
+    100
+  );
+  assert.equal(clear.isClose, false);
+  assert.equal(clear.lowest.role, 'BOTTOM');
 });

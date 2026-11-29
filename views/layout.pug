@@ -3,22 +3,17 @@ html(lang="ja")
   head
     meta(charset="utf-8")
     meta(name="viewport" content="width=device-width, initial-scale=1")
+    meta(name="theme-color" content="#ffffff")
     title= (pageTitle ? pageTitle + ' | ' : '') + serviceName
-    meta(name="description" content="League of Legends の負け試合を暫定スコアで振り返るエンタメツール")
+    meta(name="description" content="League of Legends の試合を振り返るエンタメツール")
+    link(rel="icon" href="/img/favicon.svg" type="image/svg+xml")
     link(rel="stylesheet" href="/css/style.css")
+    script(src="/js/ui.js" defer)
     block head
   body
-    header.site-header
-      a.logo(href="/")= serviceName
-      if mode === 'demo'
-        span.badge(title="架空のデータで動作しています") DEMO
-    main.container
+    a.skip-link(href="#main") 本文へ
+    main#main
       block content
     footer.site-footer
-      p
-        | スコアは暫定アルゴリズム（#{algorithm}）による娯楽目的の評価です。精度は検証されておらず、敗戦の責任を特定するものではありません。
-        |
-        a(href="/about") 評価の仕組み
       p.legal
-        | #{serviceName} isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
-    block scripts
+        | This product isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.

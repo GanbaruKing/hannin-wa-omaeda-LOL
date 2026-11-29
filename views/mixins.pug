@@ -1,0 +1,16 @@
+mixin backLink(href, label)
+  a.back-link(href=href aria-label=label)
+    span.chevron.chevron-back(aria-hidden="true")
+
+mixin championImage(name, className)
+  img.champion-image(class=className src=championIcon(name) alt=championLabel(name) width="120" height="120" decoding="async")
+
+mixin matchContent(m)
+  +championImage(m.championName, 'match-icon')
+  span.match-outcome= m.isRemake ? 'リメイク' : (m.win ? '勝利' : '敗北')
+  span.match-duration= m.durationLabel
+  span.match-kda= m.kda
+  if m.canJudge
+    span.chevron.match-chevron(aria-hidden="true")
+  else
+    span.sr-only= m.isRemake ? '判定対象外：リメイク' : (m.win ? '判定対象外：勝利' : '判定対象外：試合時間が短い、または不明')
