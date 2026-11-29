@@ -117,10 +117,8 @@ test('Riot の製品確認用 riot.txt がコードだけを返す', async () =>
   assert.equal(res.text, '23da971e-f9df-4b0a-9c38-d3ba83951ca4');
 });
 
-test('僅差の試合だけ詳細欄に「似たり寄ったり」の一文が出る', async () => {
+test('僅差の試合でも「似たり寄ったり」の文は表示せず、犯人は発表する', async () => {
   const close = await request(app).get(`${DEMO}/matches/DEMO_1005`);
-  assert.match(close.text, /似たり寄ったり/);
-  assert.match(close.text, /reveal-culprit/, '僅差でも犯人は発表する');
-  const clear = await request(app).get(`${DEMO}/matches/DEMO_1001`);
-  assert.doesNotMatch(clear.text, /似たり寄ったり/);
+  assert.match(close.text, /reveal-culprit/);
+  assert.doesNotMatch(close.text, /似たり寄ったり/);
 });

@@ -114,7 +114,6 @@ a.match-row:active { background: #efefef; }
 .reveal-stage.is-skipped, .reveal-stage.is-skipped *, .reveal-stage.is-skipped::before, .reveal-stage.is-skipped::after { animation: none !important; }
 .result-details { width: min(100%, 520px); margin: 0 auto; padding: 72px 32px 24px; scroll-margin-top: 24px; }
 .result-details h2 { margin: 0 0 16px; font-size: clamp(26px, 6vw, 36px); font-weight: 900; letter-spacing: -.02em; }
-.details-close { margin: 0 0 12px; font-weight: 700; }
 .details-pending { margin: 0; color: var(--muted); }
 .result-details .low-confidence { margin: 16px 0 0; color: #875a24; font-size: 14px; }
 @keyframes lead-in { from { opacity: 0; transform: translateY(24px) scale(.96); } }

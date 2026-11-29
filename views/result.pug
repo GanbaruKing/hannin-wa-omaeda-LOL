@@ -29,8 +29,6 @@ block content
       //- 2画面目: 判定理由。評価アルゴリズムが固まるまでは中身を出さない
       section.result-details#details(aria-labelledby="details-title")
         h2#details-title なぜ犯人なのか
-        if evaluation.isClose
-          p.details-close 今回は下位の何人かが似たり寄ったりで、ほとんど差がありませんでした。それでも犯人は1人に決めています。
         p.details-pending 判定理由の詳細は、評価アルゴリズムの調整が終わりしだい表示します。
         if evaluation.confidence === 'low'
           p.low-confidence 判定の信頼度：低
