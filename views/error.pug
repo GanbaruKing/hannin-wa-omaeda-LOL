@@ -1,0 +1,8 @@
+extends layout
+
+block content
+  .panel
+    h1.page-title= status === 404 ? '見つかりませんでした' : 'エラーが発生しました'
+    p= message
+    p
+      a(href="/") ← トップに戻る

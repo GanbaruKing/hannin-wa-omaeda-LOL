@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: hannin-wa-omaeda
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_MODE
+        value: demo
+      - key: NODE_VERSION
+        value: "24"
