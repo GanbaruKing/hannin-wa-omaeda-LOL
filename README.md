@@ -21,19 +21,6 @@ npm run dev        # ファイルを変更すると自動で再起動する
 npm test
 ```
 
-### 実データモード（ローカルでのみ使用）
-
-1. [Riot Developer Portal](https://developer.riotgames.com/) で開発用キーを取得します（24時間で失効します）
-2. `.env.example` をコピーして `.env` を作り、以下を設定します
-
-   ```
-   APP_MODE=live
-   RIOT_API_KEY=RGAPI-xxxxxxxx
-   ```
-3. `npm start`
-
-モードは `APP_MODE` だけで決まります。APIキーがあっても、自動で live モードに切り替わることはありません。
-`NODE_ENV=production` で live モードを使うには、Riot の承認済みキーを取得したうえで `ALLOW_PUBLIC_LIVE=true` も設定する必要があります。
 
 ## 技術構成
 
