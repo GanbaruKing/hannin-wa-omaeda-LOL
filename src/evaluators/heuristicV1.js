@@ -14,7 +14,7 @@
  */
 
 const ID = 'heuristic';
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 
 // ---- 判定条件 -------------------------------------------------------------
 const REMAKE_MAX_SEC = 5 * 60; // これ以下はリメイク扱いで評価しない
@@ -23,6 +23,9 @@ const SIGNAL_CLIP = 2.5; // 1指標が極端な値でスコアを支配しない
 const OPPONENT_SCALE_FACTOR = 1.4; // 2人の差は1人の値よりばらつくため、尺度を広げる（≈√2）
 const MIN_COVERAGE = 0.7; // 評価に使えた重みの割合がこれ未満なら信頼度を下げる
 const SCORE_SPREAD = 20; // 合成シグナル 1.0 = スコア 20 点分
+// 最下位と下から2番目の差がこれ未満なら「僅差（似たり寄ったり）」とする（0.15 = スコア約3点分）。
+// 判定は保留せず必ず1人を発表する。僅差かどうかは補足表示にだけ使う。
+const CLOSE_MARGIN = 0.15;
 const EXPLAIN_THRESHOLD = 0.05; // 寄与がこれより小さいグループは理由として挙げない（誤差レベルの指摘を避ける）
 
 // ---- 指標定義 ---------------------------------------------------------------
@@ -371,6 +374,9 @@ function evaluate(match, teamId, { scope = 'team' } = {}) {
   evaluated.forEach((e, i) => {
     e.rank = i + 1;
   });
+  const lowest = evaluated[evaluated.length - 1];
+  const runnerUp = evaluated[evaluated.length - 2];
+  const margin = runnerUp.composite - lowest.composite;
 
   return {
     algorithmId: ID,
@@ -381,7 +387,10 @@ function evaluate(match, teamId, { scope = 'team' } = {}) {
     confidence: notes.length ? 'low' : 'normal',
     notes,
     ranking: evaluated,
-    lowest: evaluated[evaluated.length - 1],
+    lowest,
+    // 最下位と下から2番目の合成シグナルの差（0以上）。isClose は表示用で、判定には影響しない
+    margin,
+    isClose: margin < CLOSE_MARGIN,
   };
 }
 

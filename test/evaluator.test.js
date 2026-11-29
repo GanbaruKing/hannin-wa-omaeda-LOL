@@ -156,3 +156,16 @@ test('スコアは 0〜100 に収まる', () => {
   );
   for (const e of result.ranking) assert.ok(e.score >= 0 && e.score <= 100);
 });
+
+test('僅差でも必ず1人を選び、僅差かどうかを isClose で返す', () => {
+  const even = evaluator.evaluate(makeMatch(), 100);
+  assert.equal(even.evaluable, true);
+  assert.ok(even.lowest, '全員ほぼ同じ成績でも最下位は必ず決まる');
+  assert.ok(even.margin >= 0);
+  const clear = evaluator.evaluate(
+    makeMatch({ blue: { BOTTOM: { deaths: 12, kills: 1, assists: 2, damageToChampions: 9000, cs: 120, goldEarned: 8000 } } }),
+    100
+  );
+  assert.equal(clear.isClose, false);
+  assert.equal(clear.lowest.role, 'BOTTOM');
+});
