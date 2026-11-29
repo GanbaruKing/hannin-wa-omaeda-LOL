@@ -64,7 +64,6 @@ a.match-row:active { background: #efefef; }
 .result-note p { margin: 4px 0 0; }
 .result-note .low-confidence { color: #875a24; font-size: 14px; }
 .site-footer { width: min(100%, 580px); margin: 0 auto; padding: 24px 32px 32px; color: var(--muted); text-align: center; }
-.footer-link { font-size: 13px; text-decoration: underline; text-underline-offset: 4px; }
 .legal { margin: 22px 0 0; font-size: 11px; line-height: 1.65; }
 .empty-state { margin-top: 64px; color: var(--muted); }
 .empty-state h1 { font-size: 22px; font-weight: 500; color: var(--ink); }

@@ -17,8 +17,6 @@ block content
         +championImage(lowest.championName, 'reveal-icon')
         p.reveal-name= lowest.championName
         span.sr-only= lowest.roleLabel + '。参加者' + evaluation.ranking.length + '人の暫定スコアで最低評価。'
-      .result-note
-        if evaluation.confidence === 'low'
+      if evaluation.confidence === 'low'
+        .result-note
           p.low-confidence 判定の信頼度：低
-        p 娯楽用・敗因を断定しません
-        p= mode === 'demo' ? '架空データ・精度未検証' : '精度未検証'
