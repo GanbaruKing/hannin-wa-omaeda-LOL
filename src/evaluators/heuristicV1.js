@@ -14,7 +14,7 @@
  */
 
 const ID = 'heuristic';
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 
 // ---- 判定条件 -------------------------------------------------------------
 const REMAKE_MAX_SEC = 5 * 60; // これ以下はリメイク扱いで評価しない
@@ -320,8 +320,9 @@ function evaluatePlayer(player, team, enemies, minutes) {
 /**
  * @param {object} match normalizeMatch() の戻り値
  * @param {number} teamId 評価する（敗北した）チーム
+ * @param {object} options scope='match' は両チームの参加者を比較する
  */
-function evaluate(match, teamId) {
+function evaluate(match, teamId, { scope = 'team' } = {}) {
   if (!match || !Array.isArray(match.participants)) return notEvaluable('試合データがありません');
   if (match.isRemake) return notEvaluable('リメイク（早期降参）になった試合は評価しません');
   if (!isNum(match.durationSec) || match.durationSec <= REMAKE_MAX_SEC) {
@@ -334,26 +335,32 @@ function evaluate(match, teamId) {
   const team = match.participants.filter((p) => p.teamId === teamId);
   const enemies = match.participants.filter((p) => p.teamId !== teamId);
   if (team.length < 2) return notEvaluable('チームの人数が足りないため比較できません');
+  const participants = scope === 'match' ? match.participants : team;
+  if (scope === 'match' && (match.teams.length !== 2 || team.length !== 5 || enemies.length !== 5)) {
+    return notEvaluable('両チーム5人ずつの試合のみ評価できます');
+  }
 
   const minutes = match.durationSec / 60;
   const notes = [];
   if (match.durationSec < SHORT_GAME_SEC) {
     notes.push('15分未満の短い試合のため、1分あたりの指標が偶然の影響を受けやすくなっています');
   }
-  if (team.some((p) => !KNOWN_ROLES.includes(p.role))) {
-    notes.push('ロールが判定できない味方がいるため、その人は全ロール平均の目安で評価し、対面比較を行っていません');
+  if (participants.some((p) => !KNOWN_ROLES.includes(p.role))) {
+    notes.push('ロールが判定できない参加者がいるため、その人は全ロール平均の目安で評価し、対面比較を行っていません');
   }
   if (team.length !== 5) {
     notes.push(`チームの人数が ${team.length} 人のため、通常の5人での比較とは条件が異なります`);
   }
 
-  const evaluated = team.map((p) => evaluatePlayer(p, team, enemies, minutes));
+  const evaluated = participants.map((p) => p.teamId === teamId
+    ? evaluatePlayer(p, team, enemies, minutes)
+    : evaluatePlayer(p, enemies, team, minutes));
   if (evaluated.some((e) => e.coverage < MIN_COVERAGE)) {
     notes.push('一部の指標が取得できなかったため、残りの指標だけで評価しています');
   }
 
   // 高い順に並べる。同点時はデス/分が多い方を下位、それでも同じなら元の並び順で決める（毎回同じ結果になるように）。
-  const order = new Map(team.map((p, i) => [p.puuid, i]));
+  const order = new Map(participants.map((p, i) => [p.puuid, i]));
   evaluated.sort((a, b) => {
     if (b.composite !== a.composite) return b.composite - a.composite;
     const da = a.metrics.deathsPerMin.value ?? 0;
@@ -369,6 +376,7 @@ function evaluate(match, teamId) {
     algorithmId: ID,
     version: VERSION,
     evaluable: true,
+    scope,
     reason: null,
     confidence: notes.length ? 'low' : 'normal',
     notes,

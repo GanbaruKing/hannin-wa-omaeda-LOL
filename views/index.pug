@@ -1,29 +1,18 @@
 extends layout
 
 block content
-  section.hero
-    h1.hero-title= serviceName
-    p.hero-lead
-      | 負けた試合の味方5人を独自のスコアで採点し、
-      br
-      | いちばんスコアが伸びなかった1人を発表します。
-
-    if mode === 'demo'
-      .notice
-        p
-          strong デモモードで動作中です。
-          | 表示されるのはすべて架空のデータです。
-        a.button.button-primary(href=demoPath) デモで試す（#{demoAccount.gameName}##{demoAccount.tagLine}）
-    else
+  section.search-screen(aria-label="プレイヤー検索")
+    .search-content
+      h1.sr-only Riot IDで検索
       form.search(action="/search" method="get")
-        label(for="riotId") Riot ID
+        label.sr-only(for="riotId") Riot ID（名前#タグ）
         .search-row
-          input#riotId(type="text" name="riotId" placeholder="名前#JP1" required maxlength="30" autocomplete="off")
-          button.button.button-primary(type="submit") 検索
-
-  section.panel
-    h2 遊ぶ前に
-    ul
-      li 結果は試合の一面を数値化しただけのもので、誰が悪かったかを決めるものではありません。
-      li 自分の試合の振り返りとして使ってください。結果を使って他のプレイヤーを責めたり晒したりしないでください。
-      li 自分以外のプレイヤーは名前を出さず、ロールとチャンピオン名で表示します。
+          input#riotId(type="text" name="riotId" value=riotId placeholder="Riot ID #TAG" required maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false" aria-invalid=fieldError ? 'true' : undefined aria-describedby=fieldError ? 'search-error' : (mode === 'demo' ? 'demo-hint' : undefined))
+          button.search-submit(type="submit" aria-label="試合を検索")
+            span.chevron(aria-hidden="true")
+        if fieldError
+          p.field-error#search-error(role="alert")= fieldError
+      if mode === 'demo'
+        p.demo-hint#demo-hint
+          span 架空データのデモ
+          a(href=demoPath) #{demoAccount.gameName}##{demoAccount.tagLine} で試す

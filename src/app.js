@@ -9,6 +9,7 @@ const { createMatchService } = require('./services/matchService');
 const { createDemoSource } = require('./sources/demoSource');
 const { createRiotSource } = require('./sources/riotSource');
 const { getEvaluator } = require('./evaluators');
+const { championIcon } = require('./presentation/champions');
 
 const SERVICE_NAME = '犯人はお前だ！';
 
@@ -31,13 +32,16 @@ function createApp(config, overrides = {}) {
   app.set('view engine', 'pug');
   if (config.isProduction) app.set('trust proxy', 1); // Render はプロキシ経由
 
-  app.use(helmet());
+  app.use(helmet({ contentSecurityPolicy: { directives: {
+    imgSrc: ["'self'", 'data:', 'https://ddragon.leagueoflegends.com'],
+  } } }));
   app.use(express.static(path.join(__dirname, '..', 'public'), { maxAge: config.isProduction ? '1d' : 0 }));
 
   // 全テンプレートで使う共通の値
   app.locals.serviceName = SERVICE_NAME;
   app.locals.mode = config.mode;
   app.locals.algorithm = matchService.algorithm;
+  app.locals.championIcon = championIcon;
   app.locals.formatDate = (ms) =>
     ms
       ? new Intl.DateTimeFormat('ja-JP', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tokyo' }).format(ms)

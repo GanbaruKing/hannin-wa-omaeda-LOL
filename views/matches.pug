@@ -1,34 +1,24 @@
 extends layout
+include mixins
 
 block content
-  h1.page-title
-    | #{account.gameName}
-    span.tag ##{account.tagLine}
-  p.muted 直近の試合です。判定できるのは負けた試合だけです。
-
-  if matches.length === 0
-    .panel
-      p 表示できる試合がありませんでした。
-  else
-    ul.match-list
-      each m in matches
-        li.match(class=m.isRemake ? 'is-remake' : (m.win ? 'is-win' : 'is-loss'))
-          .match-result
-            if m.isRemake
-              | リメイク
-            else
-              = m.win ? '勝利' : '敗北'
-          .match-body
-            .match-main
-              strong= m.championName
-              span.muted= m.kda
-            .match-meta.muted
-              | #{m.queueLabel} ・ #{m.durationMin != null ? m.durationMin + '分' : '時間不明'} ・ #{formatDate(m.startedAt)}
-          .match-action
+  section.matches-screen.screen
+    +backLink('/', '検索に戻る')
+    header.player-header
+      h1.player-name
+        = account.gameName
+        span.player-tag  ##{account.tagLine}
+      if mode === 'demo'
+        p.mode-label 架空データ
+    if matches.length === 0
+      p.empty-state 試合がありません
+    else
+      ul.match-list(aria-label="直近の試合")
+        each m in matches
+          li
             if m.canJudge
-              a.button.button-primary(href=basePath + '/matches/' + encodeURIComponent(m.matchId)) 判定する
+              a.match-row(href=basePath + '/matches/' + encodeURIComponent(m.matchId) aria-label=m.championName + '・' + m.queueLabel + '・' + formatDate(m.startedAt) + '・敗北・' + m.durationLabel + '・' + m.kda + '、判定する')
+                +matchContent(m)
             else
-              span.muted 対象外
-
-  p
-    a(href="/") ← 検索に戻る
+              .match-row.is-unavailable
+                +matchContent(m)
