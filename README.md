@@ -102,9 +102,9 @@ test/                    自動テスト
 
 ## 公開（Render）
 
-`render.yaml` に設定があります。公開環境は `APP_MODE=demo` で動かし、APIキーは設定しません。
+`render.yaml` に設定があります。公開環境は `APP_MODE=demo` で動かし、APIキーは設定しません。既存の公開URL https://hannin-wa-omaeda.onrender.com は `redesign` ブランチからデプロイします。Render の Blueprint とサービスの接続ブランチは両方 `redesign` で、自動デプロイが有効です。`main` ブランチは維持します。
 
-リデザインの確認用に別サービスを作る場合は、`redesign` ブランチの `render-redesign.yaml` を別の Blueprint として指定します。サービス名は `hannin-wa-omaeda-redesign`、プランは Free、データは demo です。既存サービスのブランチ設定と `render.yaml` は変更しません。このファイルの追加だけでは Render への公開は行われません。
+将来、確認用に別サービスを作る場合は、`redesign` ブランチの `render-redesign.yaml` を別の Blueprint として指定できます。サービス名は `hannin-wa-omaeda-redesign`、プランは Free、データは demo です。この設定は予備で、現在の公開サイトには使用していません。
 
 ## 注意事項
 
