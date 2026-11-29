@@ -83,12 +83,6 @@ test('検索した本人が最下位なら「お前だ！」と表示する', as
   assert.match(res.text, /犯人は<\/span><img[^>]*Soraka\.png[^>]*><span class="reveal-culprit is-you">お前だ！</);
 });
 
-test('CSS は内容のハッシュ付きURLで配信し、強制ダークモードを無効にする', async () => {
-  const res = await request(app).get('/');
-  assert.match(res.text, /\/css\/style\.css\?v=[0-9a-f]{10}/);
-  assert.match(res.text, /name="color-scheme" content="only light"/);
-});
-
 test('勝ち試合は判定対象外のメッセージ', async () => {
   const res = await request(app).get(`${DEMO}/matches/DEMO_1002`);
   assert.equal(res.status, 200);

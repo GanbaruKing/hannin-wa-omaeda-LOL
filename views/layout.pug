@@ -4,14 +4,11 @@ html(lang="ja")
     meta(charset="utf-8")
     meta(name="viewport" content="width=device-width, initial-scale=1")
     meta(name="theme-color" content="#ffffff")
-    //- ブラウザの強制ダークモードで黒く塗り替えられないようにする
-    meta(name="color-scheme" content="only light")
     title= (pageTitle ? pageTitle + ' | ' : '') + serviceName
     meta(name="description" content="League of Legends の試合を振り返るエンタメツール")
     link(rel="icon" href="/img/favicon.svg" type="image/svg+xml")
-    //- ?v= はファイル内容から作るバージョン。デザインを変えると URL が変わり、古いキャッシュが使われない
-    link(rel="stylesheet" href="/css/style.css?v=" + assetVersion)
-    script(src="/js/ui.js?v=" + assetVersion defer)
+    link(rel="stylesheet" href="/css/style.css")
+    script(src="/js/ui.js" defer)
     block head
   body
     a.skip-link(href="#main") 本文へ
