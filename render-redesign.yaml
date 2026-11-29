@@ -1,0 +1,18 @@
+# リデザイン確認用。既存サービスの render.yaml とは別の Blueprint として使用する。
+services:
+  - type: web
+    name: hannin-wa-omaeda-redesign
+    runtime: node
+    repo: https://github.com/GanbaruKing/hannin-wa-omaeda-LOL
+    branch: redesign
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_MODE
+        value: demo
+      - key: NODE_VERSION
+        value: "24"

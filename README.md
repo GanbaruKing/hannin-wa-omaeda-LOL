@@ -104,6 +104,8 @@ test/                    自動テスト
 
 `render.yaml` に設定があります。公開環境は `APP_MODE=demo` で動かし、APIキーは設定しません。
 
+リデザインの確認用に別サービスを作る場合は、`redesign` ブランチの `render-redesign.yaml` を別の Blueprint として指定します。サービス名は `hannin-wa-omaeda-redesign`、プランは Free、データは demo です。既存サービスのブランチ設定と `render.yaml` は変更しません。このファイルの追加だけでは Render への公開は行われません。
+
 ## 注意事項
 
 - Riot の開発用キーは個人の開発用です。承認を受けずに一般公開しているサービスで使うことはできません。
